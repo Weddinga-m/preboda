@@ -4,4 +4,4 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await 
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==VERSION)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url),scope=new URL(self.registration.scope);if(req.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
 const path=u.pathname.slice(scope.pathname.length)||'index.html';if(!SHELL.includes(path))return;
-event.respondWith((async()=>{try{const r=await fetch(req);if(r.status<500)return r}catch{}return await (await caches.open(VERSION)).match(new URL(path,scope))||Response.error()})())});
+event.respondWith((async()=>{try{const r=await fetch(req);if(r.status<500){if(r.ok&&path==='index.html'){const c=await caches.open(VERSION);await c.put(new URL(path,scope),r.clone())}return r}}catch{}return await (await caches.open(VERSION)).match(new URL(path,scope))||Response.error()})())});
